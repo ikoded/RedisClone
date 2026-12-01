@@ -210,6 +210,24 @@ std::vector<std::string_view> process_delete_request(std::string_view delete_req
 
 /*
 
+OPTIONS request helper
+
+TODO: Enchance options request parsing
+
+Example:
+    OPTIONS /user/100/name HTTP/1.1
+
+*/
+std::vector<std::string_view> process_options_request(std::string_view options_request){
+    std::vector<std::string_view> options_parsed;
+    options_parsed.reserve(1); // options put and delete
+    options_parsed.push_back("OPTIONS");
+
+    return options_parsed;
+}
+
+/*
+
 Used to parse the query into preformatted vector
 
 Supported format is as follows:
@@ -258,7 +276,7 @@ std::vector<std::string_view> Redis::parse_query(std::string_view query){
     }else if(method=="DELETE"){
         if((words_parsed = process_delete_request(request)).empty()) return {};
     }else if(method=="OPTIONS"){
-        words_parsed.push_back("OPTIONS");
+        if((words_parsed= process_options_request(request)).empty()) return {};
     }
     return words_parsed;
 }

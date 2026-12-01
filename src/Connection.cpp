@@ -6,7 +6,7 @@ Helper for HTTP response to frontend (future)
 
 */
 std::string prepare_http_response(){
-    std::string content = "{'status':'success','message':'Server is running','port':8080}";
+    std::string content = "{'status':'success','message':'Server proccessed query correctly.','port':8080}";
     std::string http = 
     "HTTP/1.1 200 OK\r\n"
     "Access-Control-Allow-Origin: http://localhost:8000\r\n"
