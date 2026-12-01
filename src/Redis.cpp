@@ -243,7 +243,7 @@ std::vector<std::string_view> Redis::parse_query(std::string_view query){
         if((words_parsed = process_get_request(request)).empty()) return {};
     }else if(method=="PUT"){
         // need to get content length and value
-        pos = query.find("content-length: "); if(nposcheck(pos) == 1) return {};
+        pos = query.find("Content-Length: "); if(nposcheck(pos) == 1) return {};
         int length_line_pos = pos;
         pos = query.find('\n',pos); if(nposcheck(pos) == 1) return {};
         std::string_view content_length_line = query.substr(length_line_pos, pos);
@@ -257,6 +257,8 @@ std::vector<std::string_view> Redis::parse_query(std::string_view query){
         if((words_parsed = process_put_request(request,value)).empty()) return {};
     }else if(method=="DELETE"){
         if((words_parsed = process_delete_request(request)).empty()) return {};
+    }else if(method=="OPTIONS"){
+        words_parsed.push_back("OPTIONS");
     }
     return words_parsed;
 }

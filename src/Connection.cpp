@@ -6,15 +6,28 @@ Helper for HTTP response to frontend (future)
 
 */
 std::string prepare_http_response(){
+    std::string content = "{'status':'success','message':'Server is running','port':8080}";
     std::string http = 
     "HTTP/1.1 200 OK\r\n"
+    "Access-Control-Allow-Origin: http://localhost:8000\r\n"
     "Content-Type: application/json; charset=utf-8\r\n"
-    "Content-Length: 64\r\n"
+    "Content-Length: " + std::to_string(content.size()) + "\r\n"
     "Connection: keep-alive\r\n"
-    "\r\n"
-    "{'status':'success','message':'Server is running','port':8080}";
+    "\r\n" +
+    content;
 
     return http;
+}
+
+// Support CORS response requirements
+std::string prepare_http_options(){
+    std::string options =
+    "HTTP/1.1 200 OK\r\n" 
+    "Access-Control-Allow-Origin: http://localhost:8000\r\n"
+    "Access-Control-Allow-Methods: PUT, DELETE\r\n"
+    "Access-Control-Allow-Headers: Content-Type";
+
+    return options;
 }
 /*
 
@@ -122,14 +135,21 @@ void Connection::start_tcp_domain(){
                     if(parsed.size()==0){
                         std::cerr << "Query " << query << " incorrect from client " << watchlist[i].fd << "." << std::endl;
                     }else{
-                        // process query request
-                        redis.process_query(parsed);
-                        // debug
-                        redis.print_dict();
+                        std::string http;
+                        // support CORS headers in case cross origin queries
+                        if(parsed[0] == "OPTIONS"){
+                            http = prepare_http_options();
+                        }else{
+                            // process query request
+                            redis.process_query(parsed);
+                            // debug
+                            redis.print_dict();
+                            // TODO: Send json back of results like with put, get, etc
+                            http = prepare_http_response();
+                        }
+                        send(watchlist[i].fd,http.c_str(),http.size(),0);
                     }
                 }
-                // closes and erases for now, accepts single query then removes client
-                // REMOVE IN FUTURE
                 close(watchlist[i].fd);
                 watchlist.erase(watchlist.begin()+i);
             }else{

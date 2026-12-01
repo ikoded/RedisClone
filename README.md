@@ -8,6 +8,8 @@ Will only support GET, PUT & DELETE for now.
 
 It will also only support `PUT user:{id} {field} {string_value}` to start. This is useful so any user can have any field with value as the operator wants.
 
+It also supports CORS headers for the frontend that will be running on another port (React runs on 5173).
+
 # Testing
 
 Using nc to test the server.
