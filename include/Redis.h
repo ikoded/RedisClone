@@ -1,9 +1,9 @@
 #pragma once
 #include <unordered_map> // hashmap that stores data
-#include <variant>
 #include <string>
 #include <vector>
 #include <iostream>
+#include <format>
 
 /*
 
@@ -21,12 +21,12 @@ class Redis{
     public:
         // Helper functions for Redis operations
         std::string_view get_redis_value(std::string_view key, std::string_view field);
-        void set_redis_value(std::string_view key, std::string_view field, std::string_view value);
-        void delete_user_or_field(std::string_view key, std::string_view field);
+        bool set_redis_value(std::string_view key, std::string_view field, std::string_view value);
+        bool delete_user_or_field(std::string_view key, std::string_view field);
         // Used to parse the query into preformatted vector
         static std::vector<std::string_view> parse_query(std::string_view query);
         // Process the query when it comes in
-        void process_query(std::vector<std::string_view> query_vector);
+        std::string process_query(std::vector<std::string_view> query_vector);
         // Meant for debugging, prints full map
         void print_dict();
         // Initialize Redis map from persistent storage
