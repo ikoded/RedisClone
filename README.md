@@ -15,17 +15,17 @@ It also supports CORS headers for the frontend that will be running on another p
 GET:
 
 ```
-await fetch("http://localhost:8080/user/140/name", {
-    method: "PUT",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({value:"Rob"})
-});
+await fetch("http://localhost:8080/user/140/name");
 ```
 
 PUT:
 
 ```
-await fetch("http://localhost:8080/user/140/name");
+await fetch("http://localhost:8080/user/140/name", {
+    method: "PUT",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({value:"Rob"})
+});
 ```
 
 DELETE:
