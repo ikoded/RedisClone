@@ -6,9 +6,11 @@ Helper functions for Redis operations
 
 */
 std::string_view Redis::get_redis_value(std::string_view key, std::string_view field){
-    if(redis_dict.contains(std::string(key))){
-        if(redis_dict[std::string(key)].contains(std::string(field))){
-            return redis_dict[std::string(key)][std::string(field)];
+    auto entry = redis_dict.find(std::string(key));
+    if(entry != redis_dict.end()){
+        auto field_entry = entry->second.find(std::string(field));
+        if(field_entry != entry->second.end()){
+            return field_entry->second;
         }else{
             std::cerr << "Could not find " << key << " field " << field << std::endl;
         }
@@ -30,13 +32,15 @@ bool Redis::set_redis_value(std::string_view key, std::string_view field, std::s
 }
 
 bool Redis::delete_user_or_field(std::string_view key, std::string_view field = ""){
-    if(redis_dict.contains(std::string(key))){
+    auto entry = redis_dict.find(std::string(key));
+    if(entry != redis_dict.end()){
         if(field==""){
             redis_dict.erase(std::string(key));
             std::cout << "Deleted key " << key << std::endl;
             return true;
         }else{
-            if(redis_dict[std::string(key)].contains(std::string(field))){
+            auto field_entry = entry->second.find(std::string(field));
+            if(field_entry != entry->second.end()){
                 redis_dict[std::string(key)].erase(std::string(field));
                 std::cout << "Deleted field (" << field << ") from key (" << key << ")" << std::endl;
                 return true;
