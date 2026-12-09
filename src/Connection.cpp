@@ -5,8 +5,8 @@
 Helper for HTTP response to frontend (future)
 
 */
-std::string prepare_http_response(){
-    std::string content = "{'status':'success','message':'Server proccessed query correctly.','port':8080}";
+std::string prepare_http_response(std::string_view response){
+    std::string content = "{'status':'success','message':'" + std::string(response) + "','port':8080}";
     std::string http = 
     "HTTP/1.1 200 OK\r\n"
     "Access-Control-Allow-Origin: http://localhost:8000\r\n"
@@ -141,11 +141,11 @@ void Connection::start_tcp_domain(){
                             http = prepare_http_options();
                         }else{
                             // process query request
-                            redis.process_query(parsed);
+                            std::string response = redis.process_query(parsed);
                             // debug
                             redis.print_dict();
                             // TODO: Send json back of results like with put, get, etc
-                            http = prepare_http_response();
+                            http = prepare_http_response(response);
                         }
                         send(watchlist[i].fd,http.c_str(),http.size(),0);
                     }

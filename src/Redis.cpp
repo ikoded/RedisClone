@@ -6,11 +6,9 @@ Helper functions for Redis operations
 
 */
 std::string_view Redis::get_redis_value(std::string_view key, std::string_view field){
-    auto entry = redis_dict.find(std::string(key));
-    if(entry != redis_dict.end()){
-        auto field_entry = entry->second.find(std::string(field));
-        if(field_entry != entry->second.end()){
-            return field_entry->second;
+    if(redis_dict.contains(std::string(key))){
+        if(redis_dict[std::string(key)].contains(std::string(field))){
+            return redis_dict[std::string(key)][std::string(field)];
         }else{
             std::cerr << "Could not find " << key << " field " << field << std::endl;
         }
@@ -18,26 +16,9 @@ std::string_view Redis::get_redis_value(std::string_view key, std::string_view f
         std::cerr << "Could not find " << key << std::endl;
     }
     return "";
-    
-    // Code for when using redis value
-    // if(redis_dict.count(key)){
-    //     auto& redis_type = redis_dict[key];
-
-    //     if(std::holds_alternative<redis_string>(redis_type)){ // check if string
-    //         auto& str = std::get<redis_string>(redis_type);
-    //         return str;
-    //     }else if(std::holds_alternative<redis_list>(redis_type)){ // check if list
-    //         auto& list = std::get<redis_list>(redis_type);
-    //         return list;
-    //     }else if(std::holds_alternative<redis_map>(redis_type)){ // check if map
-    //         auto& map = std::get<redis_map>(redis_type);
-    //         return map;
-    //     }
-    // }
-    // return ""; // failure, value cannot be ""
 }
 
-void Redis::set_redis_value(std::string_view key, std::string_view field, std::string_view value){
+bool Redis::set_redis_value(std::string_view key, std::string_view field, std::string_view value){
     std::unordered_map<std::string,std::string> dict = redis_dict[std::string(key)];
     
     // set dict in  to field/value
@@ -45,19 +26,20 @@ void Redis::set_redis_value(std::string_view key, std::string_view field, std::s
     redis_dict[std::string(key)] = dict;
 
     std::cout << "Set " << key << " field " << field << " to " << value << std::endl;
+    return true;
 }
 
-void Redis::delete_user_or_field(std::string_view key, std::string_view field = ""){
-    auto entry = redis_dict.find(std::string(key));
-    if(entry != redis_dict.end()){
+bool Redis::delete_user_or_field(std::string_view key, std::string_view field = ""){
+    if(redis_dict.contains(std::string(key))){
         if(field==""){
             redis_dict.erase(std::string(key));
             std::cout << "Deleted key " << key << std::endl;
+            return true;
         }else{
-            auto field_entry = entry->second.find(std::string(field));
-            if(field_entry != entry->second.end()){
+            if(redis_dict[std::string(key)].contains(std::string(field))){
                 redis_dict[std::string(key)].erase(std::string(field));
                 std::cout << "Deleted field (" << field << ") from key (" << key << ")" << std::endl;
+                return true;
             }else{
                 std::cerr << "Could not find key (" << key << ") field (" << field << ")" << std::endl;
             }
@@ -65,6 +47,8 @@ void Redis::delete_user_or_field(std::string_view key, std::string_view field = 
     }else{
         std::cerr << "Could not find key " << key << std::endl;
     }
+
+    return false;
 }
 
 /*
@@ -286,8 +270,9 @@ std::vector<std::string_view> Redis::parse_query(std::string_view query){
 Process the query when it comes in
 
 */
-void Redis::process_query(std::vector<std::string_view> query_vector){
+std::string Redis::process_query(std::vector<std::string_view> query_vector){
     std::string_view keyword = query_vector.front();
+    std::string response;
 
     if(keyword=="GET"){
         // will send to browser in JSON response
@@ -300,7 +285,8 @@ void Redis::process_query(std::vector<std::string_view> query_vector){
         // get keys unordered map
         std::string_view return_value = get_redis_value(std::string_view(key),field);
         if(return_value!=""){
-            std::cout << "Found: " << key << "(" << field << ") = " << return_value << std::endl; 
+            response = std::format("Found: {}({}) = {}",std::string(key),std::string(field),std::string(return_value));
+            std::cout << response << std::endl; 
         }
 
     }else if(keyword=="PUT"){
@@ -313,7 +299,10 @@ void Redis::process_query(std::vector<std::string_view> query_vector){
         std::string key(query_vector.back()); key += ":"; key += id; query_vector.pop_back();
 
         // set key/field/value
-        set_redis_value(std::string_view(key),field,value);
+        if(set_redis_value(std::string_view(key),field,value)){
+            response = std::format("Set key:field {}:{} to {}",std::string(key),std::string(field),std::string(value));
+            std::cout << response << std::endl; 
+        }
     }else if(keyword == "DELETE"){
         std::string_view field;
         // need the key and optionally the field
@@ -324,8 +313,17 @@ void Redis::process_query(std::vector<std::string_view> query_vector){
         std::string_view id = query_vector.back(); query_vector.pop_back();
         std::string key(query_vector.back()); key += ":"; key += id; query_vector.pop_back();
 
-        delete_user_or_field(key,field);
+        if(delete_user_or_field(key,field)){
+            if(field != ""){
+                response = std::format("Deleted key {}",std::string(key));
+            }else{
+                response = std::format("Deleted key:field {}:{}",std::string(key),std::string(field));
+            }
+            std::cout << response << std::endl; 
+        }
     }
+
+    return response;
 }
 
 /*
