@@ -1,6 +1,6 @@
 # Redis Clone
 
-A clone of Redis that acts as a server that takes in queries and sends back data to the frontend (React/TS frontend) with CORS support.
+A in-memory database (similar clone of Redis with custom querying) that acts as a server that takes in HTTP queries and sends back data to the frontend (React/TS frontend) with CORS support.
 
 # Support
 
