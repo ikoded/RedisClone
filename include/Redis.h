@@ -4,6 +4,7 @@
 #include <vector>
 #include <iostream>
 #include <format>
+#include <fstream>
 
 /*
 
@@ -27,6 +28,9 @@ class Redis{
         static std::vector<std::string_view> parse_query(std::string_view query);
         // Process the query when it comes in
         std::string process_query(std::vector<std::string_view> query_vector);
+        // Load & Save File Store
+        void save_file_store();
+        void load_file_store();
         // Meant for debugging, prints full map
         void print_dict();
         // Initialize Redis map from persistent storage
