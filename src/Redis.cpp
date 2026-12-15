@@ -358,6 +358,29 @@ void Redis::print_dict(){
 
 /*
 
+Save & Load File Store
+
+*/
+void Redis::save_file_store(){
+    std::ofstream myFile("./data/dict.txt", std::ios::app);
+    if(myFile.is_open()){
+        for(const auto& user : redis_dict){
+            myFile << user.first; 
+        }
+    }else{
+        std::cerr << "Unable to open file.\n";
+    }
+
+    myFile.close();
+    
+}
+
+void Redis::load_file_store(){
+    
+}
+
+/*
+
 Initialize Redis map from persistent storage
 
 */

@@ -6,6 +6,8 @@
 #include <iostream>
 #include <fcntl.h> // Non blocking socket
 #include <sys/poll.h> // For polling
+#include <csignal>
+#include <atomic>
 
 #include "Redis.h"
 

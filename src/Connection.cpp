@@ -1,12 +1,14 @@
 #include "../include/Connection.h"
 
+std::atomic<bool> stop{false};
+
 /*
 
 Helper for HTTP response to frontend (future)
 
 */
 std::string prepare_http_response(std::string_view response){
-    std::string content = "{'status':'success','message':'" + std::string(response) + "','port':8080}";
+    std::string content = "{\"status\":\"success\",\"message\":\""+ std::string(response) + "\",\"port\":8080}";
     std::string http = 
     "HTTP/1.1 200 OK\r\n"
     "Access-Control-Allow-Origin: http://localhost:8000\r\n"
@@ -29,12 +31,27 @@ std::string prepare_http_options(){
 
     return options;
 }
+
+/*
+
+Handle SIGINT exiting
+
+*/
+void handle_exit(int signal){
+    if(signal == SIGINT){
+        stop = true;
+    }
+}
+
 /*
 
 Start TCP Domain, poll, accept, and receive
 
 */
 void Connection::start_tcp_domain(){
+    // handle exiting
+    std::signal(SIGINT,handle_exit);
+
     Redis redis;
     // set up polling
     std::vector<pollfd> watchlist;
@@ -82,11 +99,11 @@ void Connection::start_tcp_domain(){
         return;
     }
 
-    while(true){
+    while(true && !stop){
         // block until an event happens
         int activity = poll(watchlist.data(),watchlist.size(),-1);
 
-        if(activity < 0){
+        if(activity < 0 && !stop){
             std::cerr << "Poll error occured." << std::endl;
             break;
         }
@@ -160,7 +177,11 @@ void Connection::start_tcp_domain(){
         
     }
 
+    std::cout << "Server stopped, cleaning up.\n";
+
     close(server_fd);
+
+    redis.save_file_store();
 }
 
 /*
